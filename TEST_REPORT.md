@@ -22,4 +22,4 @@ The current GUI entry point is `python -m software.monitoring.app --gui`. No GUI
 | T09 | Real UART/RS485 | Logic trace and receive test | No devices | BLOCKED |
 | T10 | PLC, relay contact, load | Hardware evidence | No devices | BLOCKED |
 
-No physical experiment logs, packet-loss statistics, cable distances, relay timing or PLC traces are available. GUI timing is computer-side simulation only. Source report's <50 ms assertion is unverified.
+No physical experiment logs, packet-loss statistics, cable distances, relay timing or PLC traces are available. GUI timing is computer-side simulation only. End-to-end latency below 50 ms has not been verified.

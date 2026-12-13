@@ -1,10 +1,10 @@
 # Hardware release gates
 
-No manufacturing-ready electrical schematic or PCB is supplied. Original embedded pictures are not verified CAD/netlists. Never power or fabricate from this text.
+No manufacturing-ready electrical schematic or PCB is supplied. The system overview image is not a CAD netlist or a wiring diagram. Never power or fabricate from this text.
 
 | Block | Proposed design and required validation | Status |
 |---|---|---|
-| PLC | Obtain exact Wecon LX3V-0806MR manual; confirm supply, port option, A/B/reference labels, Modbus master instructions, termination and software. Appendix I/O figures conflict with model identifier. | BLOCKED |
+| PLC | Obtain exact Wecon LX3V-0806MR manual; confirm supply, I/O count and output type, port option, A/B/reference labels, Modbus master instructions, termination and software. | BLOCKED |
 | MCU | STM32F030F4P6 at 3.3 V; obtain exact TSSOP-20 package pin table, AF UART, 5 spare outputs, SWD and reset/BOOT wiring before selecting pins. | BLOCKED |
 | MAX485 | Powered by 5 V; RO may rise to 5 V. DO NOT directly connect RO to MCU RX until *specific* RX 5 V tolerance, injection/current, power sequencing verified. Prefer a documented 3.3 V RS485 transceiver for a revised design, or a rated level shifter; confirm DI HIGH threshold for 3.3 V GPIO. | BLOCKED |
 | Direction | DE active HIGH, /RE active LOW; tie if compatible and bias to receiver enabled at reset. Deassert DE only after UART transmission complete, not merely buffer empty. | DESIGN |

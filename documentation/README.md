@@ -2,8 +2,9 @@
 
 | Tài liệu | Mục đích |
 |---|---|
-| `RESEARCH_SPECIFICATION.md` | Nguồn tham khảo, dự kiến và những điểm mâu thuẫn của tài liệu gốc |
+| `RESEARCH_SPECIFICATION.md` | Thông số thiết bị, liên kết datasheet và những điều kiện cần xác minh |
 | `SYSTEM_ARCHITECTURE.md` | Sơ đồ khối đề xuất và luồng dữ liệu |
+| `system-overview.svg` | Hình minh họa kiến trúc dự kiến, không phải sơ đồ đấu dây |
 | `HARDWARE_SPECIFICATION.md` | Điều kiện an toàn cần xác minh trước khi thiết kế mạch |
 | `COMMUNICATION_PROTOCOL.md` | Quy tắc frame RTU đề xuất |
 | `REGISTER_MAPPING.md` | Địa chỉ thanh ghi phía slave dự kiến |

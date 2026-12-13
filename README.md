@@ -1,56 +1,42 @@
-# Nghiên cứu giao tiếp PLC và vi điều khiển qua RS485
+# Giao tiếp PLC và vi điều khiển qua RS485
 
-Dự án nghiên cứu cách kết nối PLC với vi điều khiển để truyền lệnh, đọc trạng
-thái và điều khiển năm kênh relay qua RS485. Cấu hình đang khảo sát gồm PLC
-Wecon LX3V-0806MR, bộ chuyển đổi RS485 và STM32F030F4P6. Modbus RTU là
-giao thức **đề xuất**, chưa được xác nhận trên PLC cụ thể.
+**Mô phỏng Modbus RTU để điều khiển và theo dõi năm kênh relay**
 
-Repository hiện cung cấp **nguyên mẫu phần mềm chạy trên PC**: xử lý frame
-Modbus RTU, mô phỏng lệnh cho năm relay, chương trình giám sát và kiểm thử
-tự động. Chưa có firmware STM32, ladder PLC hoặc mạch in đã kiểm chứng.
+Dự án xây dựng luồng trao đổi hai chiều giữa PLC và vi điều khiển: PLC gửi
+lệnh, vi điều khiển xử lý rồi trả về trạng thái. Thiết kế hướng đến PLC
+Wecon LX3V-0806MR, STM32F030F4P6 và đường truyền RS485. Modbus RTU là
+giao thức dự kiến; trước khi lắp ráp cần xác nhận cổng và chế độ truyền
+thông trên đúng thiết bị PLC.
 
-[Kiến trúc](#kiến-trúc) | [Chạy thử](#chạy-thử) | [Tài liệu](#tài-liệu) | [Giới hạn](#giới-hạn-và-an-toàn)
+Phiên bản trong repository tập trung vào **phần mềm chạy trên máy tính**:
+mô phỏng slave, kiểm tra frame, theo dõi trạng thái lệnh relay và ghi log.
+Chưa có chương trình nạp PLC, firmware STM32 hay PCB được kiểm chứng.
 
-> [!IMPORTANT]
-> Kết quả mô phỏng không phải phép đo RS485 hoặc bằng chứng hệ thống hoạt động với PLC. **Không cấp nguồn, đấu tải hoặc sản xuất PCB** từ các hình tham khảo và tài liệu chưa được xác minh trong repository này.
+**Khám phá:** [Sơ đồ hệ thống](#sơ-đồ-hệ-thống) · [Chạy thử](#chạy-thử) · [Giao thức](#giao-thức) · [Tài liệu](#tài-liệu)
 
-## Phạm vi hiện tại
+## Sơ đồ hệ thống
 
-RS485 là lớp truyền dẫn; Modbus RTU là giao thức trao đổi dữ liệu. Hai khái
-niệm này không thay thế cho nhau.
+![Sơ đồ kiến trúc đề xuất PLC - RS485 - STM32 - 5 relay; nhánh mô phỏng PC tách biệt](documentation/system-overview.svg)
 
-Nguồn nghiên cứu được cung cấp ở dạng **DOCX, không phải PDF**. Phần mô tả của nguồn dùng Arduino Uno, trong khi các hình thiết kế mạch đề cập STM32F030F4P6. Dự án giữ STM32 làm hướng thiết kế, không coi hai bo mạch có thể thay thế trực tiếp. Bản gốc không được đưa vào repository để bảo đảm ẩn danh.
+Sơ đồ thể hiện **kiến trúc dự kiến**, không phải bản vẽ đấu dây hoặc sơ đồ
+nguyên lý đã được kiểm tra. Nhánh PC ở phía dưới là phần có thể chạy ngay:
+nó mô phỏng trao đổi Modbus mà không cần PLC hay mạch relay.
 
-| Đã có bằng chứng | Chưa có bằng chứng |
-|:---|:---|
-| Mô phỏng request/response, CRC16 và các lệnh FC03/FC06/FC16 | PLC thực giao tiếp với STM32 qua RS485 |
-| Kiểm thử trạng thái lệnh của 5 kênh relay và watchdog trong Python | Cuộn hút, tiếp điểm relay và trạng thái tải thực |
-| Giao diện mô phỏng và chương trình ghi CSV | Độ trễ đầu-cuối dưới 50 ms hoặc độ tin cậy theo khoảng cách |
-| Đặc tả, bản đồ thanh ghi và danh sách kiểm tra an toàn | Firmware STM32, ladder PLC, schematic/PCB/Gerber đã duyệt |
+## Đã triển khai
 
-## Kiến trúc
+| Thành phần | Hiện có | Cần kiểm chứng thêm |
+|:---|:---|:---|
+| Truyền thông | Tạo và kiểm tra CRC16, FC03/FC06/FC16 trong Python | UART, DE/RE, RS485 và tương thích PLC |
+| Điều khiển | Mô phỏng năm trạng thái lệnh, timeout an toàn | GPIO, cuộn relay và tiếp điểm thực |
+| Giám sát | Giao diện mô phỏng, đọc trạng thái và xuất CSV | Kiểm tra giao diện trên các máy khác; số đo hiện trường |
+| Phần cứng | Yêu cầu thiết kế và danh sách kiểm tra điện | Schematic, PCB, ERC/DRC, Gerber |
 
-```text
-                 THIẾT KẾ DỰ KIẾN (chưa lắp ráp)
-
-  PLC / Master  ─── RS485 A/B ─── Transceiver ─── UART ─── STM32
-                                                         │
-                                              5 ngõ điều khiển GPIO
-                                                         │
-                                             Driver ─── 5 relay
-
-                 MÔ PHỎNG HIỆN CÓ
-
-  PC / Master  ─── Modbus RTU ADU ─── Python slave ─── 5 trạng thái lệnh
-                         │
-                    CSV / GUI
-```
-
-Chế độ serial trên PC là **một master độc lập**, không chạy đồng thời với PLC master trên cùng bus. Trạng thái relay trong phần mềm là *lệnh xuất ra*, **không phải phản hồi tiếp điểm vật lý**.
+Trạng thái phần mềm chỉ thể hiện **lệnh điều khiển**, không đo tiếp điểm relay.
+Log mô phỏng không chứng minh độ trễ hay độ ổn định của đường RS485 thật.
 
 ## Chạy thử
 
-Yêu cầu: Python 3.10+; chạy các lệnh bên dưới **trong thư mục `PLC_RS485_COMMUNICATION`**.
+Yêu cầu Python 3.10 trở lên. Chạy trong thư mục gốc của repository trên Windows:
 
 ```powershell
 python -m venv .venv
@@ -59,79 +45,80 @@ python -m venv .venv
 .venv\Scripts\python -m software.communication.demo
 ```
 
-Trên macOS/Linux, dùng `python3 -m venv .venv` và `.venv/bin/python` thay cho `.venv\Scripts\python`. Bản demo in các frame hex có tiền tố `SIMULATION`; nó **không** truy cập cổng COM.
+Trên macOS/Linux, thay `python` bằng `python3` và
+`.venv\Scripts\python` bằng `.venv/bin/python`. Demo in hai cặp
+request/response có nhãn `SIMULATION`; không truy cập cổng COM.
 
-Giao diện giám sát do mã nguồn hiện tại cung cấp:
+Chạy ứng dụng giám sát ở chế độ mô phỏng:
 
 ```powershell
 .venv\Scripts\python -m software.monitoring.app --gui
 ```
 
-Lệnh tạo log mô phỏng có nhãn nguồn dữ liệu:
+Tạo log CSV mô phỏng:
 
 ```powershell
 .venv\Scripts\python -m software.monitoring.app --simulation --count 100 --log experiments/raw_logs/simulation.csv
 ```
 
-Sau khi tự xác minh adapter, thiết bị đích, đấu dây và quyền điều khiển bus, có thể **đọc trạng thái** qua cổng COM (không ghi relay):
+Sau khi xác minh adapter và thiết bị đích, có thể dùng CLI để **đọc**
+thanh ghi qua cổng serial mà không ghi lệnh relay. `COM3` chỉ là ví dụ:
 
 ```powershell
 .venv\Scripts\python -m software.monitoring.app --port COM3 --baud 9600 --count 10 --log experiments/raw_logs/hardware-local.csv
 ```
 
-`COM3` chỉ là ví dụ, không phải cổng đã phát hiện. Chế độ hardware ở lệnh này chỉ đọc FC03; không đồng nghĩa đã kiểm thử PLC. **Không đưa log phần cứng chứa tên cổng, đường dẫn hoặc thông tin hiện trường lên GitHub trước khi kiểm tra ẩn danh.**
+Chế độ serial này là **một master riêng**, không dùng đồng thời với PLC
+master trên cùng bus. Log từ môi trường thật có thể chứa thông tin thiết bị;
+kiểm tra và ẩn danh trước khi công bố.
 
-## Giao thức đề xuất
+## Giao thức
 
-| Mục | Giá trị dự kiến |
+RS485 quy định cách truyền tín hiệu điện; Modbus RTU quy định cấu trúc
+bản tin. Bản đồ thanh ghi sau là **thiết kế đề xuất**, chưa xác nhận trên PLC.
+
+| Thông số | Thiết lập dự kiến |
 |:---|:---|
-| Vai trò | PLC/master; vi điều khiển/slave (chưa xác minh tương thích PLC) |
-| Slave ID | `1` |
-| Kết nối | RS485 half-duplex; `9600`, `8N1` tham chiếu |
-| Function code | `FC03` đọc, `FC06` ghi một kênh, `FC16` ghi nhiều kênh |
-| Thanh ghi | `40001` trạng thái; `40002`–`40006` lệnh RL1–RL5; `40007` bitmask; `40008` lỗi |
-| Địa chỉ PDU | `0`–`7` (nhãn `40001` tương ứng địa chỉ `0`) |
+| Vai trò | PLC master, STM32 slave; slave ID `1` |
+| Đường truyền | RS485 half-duplex, `9600` baud, `8N1` |
+| Lệnh sử dụng | FC03 đọc, FC06 ghi một thanh ghi, FC16 ghi nhiều thanh ghi |
+| Thanh ghi | `40001` trạng thái; `40002`–`40006` RL1–RL5; `40007` bitmask; `40008` lỗi |
+| Địa chỉ trong frame | PDU `0`–`7`; ví dụ `40002` ứng với địa chỉ `1` |
 
-Chi tiết về CRC, ngoại lệ, watchdog và giới hạn xử lý: [COMMUNICATION_PROTOCOL.md](documentation/COMMUNICATION_PROTOCOL.md) · [REGISTER_MAPPING.md](documentation/REGISTER_MAPPING.md). Đây là **địa chỉ do dự án đề xuất**, không phải cấu hình trích từ PLC hay báo cáo gốc.
+Xem [chi tiết frame và CRC](documentation/COMMUNICATION_PROTOCOL.md) cùng
+[bảng thanh ghi](documentation/REGISTER_MAPPING.md).
 
 ## Tài liệu
 
-| Tệp | Nội dung |
+| Mục | Đường dẫn |
 |:---|:---|
-| [RESEARCH_SPECIFICATION.md](documentation/RESEARCH_SPECIFICATION.md) | Trích xuất, đối chiếu nguồn gốc và liên kết tài liệu chính thức |
-| [SYSTEM_ARCHITECTURE.md](documentation/SYSTEM_ARCHITECTURE.md) | Sơ đồ khối và luồng dữ liệu dự kiến |
-| [HARDWARE_SPECIFICATION.md](documentation/HARDWARE_SPECIFICATION.md) | Các cổng xác minh điện áp, nguồn, relay, bảo vệ và PCB |
-| [COMMUNICATION_PROTOCOL.md](documentation/COMMUNICATION_PROTOCOL.md) | Định dạng frame và chức năng Modbus RTU |
-| [REGISTER_MAPPING.md](documentation/REGISTER_MAPPING.md) | Thanh ghi phần mềm và địa chỉ PDU |
-| [TEST_PLAN.md](documentation/TEST_PLAN.md) | Kịch bản mô phỏng và thử nghiệm thực cần thực hiện |
-| [TEST_REPORT.md](TEST_REPORT.md) | Bằng chứng kiểm thử phần mềm; không có phép đo hiện trường |
-| [FINAL_REPORT.md](FINAL_REPORT.md) | Tình trạng triển khai và các hạng mục chưa có bằng chứng |
+| Kiến trúc và luồng dữ liệu | [SYSTEM_ARCHITECTURE.md](documentation/SYSTEM_ARCHITECTURE.md) |
+| Danh mục thông số cần xác minh | [RESEARCH_SPECIFICATION.md](documentation/RESEARCH_SPECIFICATION.md) |
+| Giới hạn điện và điều kiện thiết kế mạch | [HARDWARE_SPECIFICATION.md](documentation/HARDWARE_SPECIFICATION.md) |
+| Kế hoạch và kết quả kiểm thử | [TEST_PLAN.md](documentation/TEST_PLAN.md) · [TEST_REPORT.md](TEST_REPORT.md) |
+| Tình trạng các hạng mục | [FINAL_REPORT.md](FINAL_REPORT.md) |
 
-## Cấu trúc repository
-
-| Thư mục | Nội dung hiện có |
+| Thư mục | Nội dung |
 |:---|:---|
-| [`documentation/`](documentation/) | Đặc tả nghiên cứu, kiến trúc, giao thức và kế hoạch thử nghiệm |
-| [`software/communication/`](software/communication/) | Xử lý Modbus, mô phỏng slave, transport và demo |
-| [`software/monitoring/`](software/monitoring/) | Chương trình theo dõi, xuất CSV và giao diện mô phỏng |
-| [`software/tests/`](software/tests/) | Kiểm thử phần mềm bằng pytest |
-| [`experiments/`](experiments/) | Quy ước dữ liệu; `raw_logs/simulation.csv` là log mô phỏng mẫu |
-| [`hardware/`](hardware/) | Quy trình kiểm chứng mạch; chưa có schematic hoặc PCB phát hành |
-| [`firmware/`](firmware/) | Các điều kiện cần xác minh trước khi viết firmware STM32 |
-| [`plc/`](plc/) | Yêu cầu tích hợp PLC; chưa có ladder đã kiểm chứng |
-
-Các thư mục được hiển thị trên GitHub đều có mã nguồn, log mô phỏng hoặc
-tài liệu chỉ rõ mục đích và điều kiện cần hoàn thành; không dùng thư mục
-rỗng để ngụ ý đã có thiết kế chế tạo.
+| [`software/`](software/) | Mã truyền thông, ứng dụng giám sát và kiểm thử |
+| [`experiments/`](experiments/) | Log mô phỏng mẫu và quy ước dữ liệu |
+| [`documentation/`](documentation/) | Sơ đồ kiến trúc và đặc tả kỹ thuật |
+| [`hardware/`](hardware/) | Điều kiện kiểm chứng trước khi chế tạo |
+| [`firmware/`](firmware/) | Điều kiện cần hoàn thiện cho STM32 |
+| [`plc/`](plc/) | Yêu cầu cấu hình và tích hợp PLC |
 
 ## Giới hạn và an toàn
 
-- Chưa xác minh manual đúng model PLC, chân cổng RS485, lệnh Modbus master và phần mềm nạp chương trình.
-- MAX485 dùng nguồn 5 V; không nối trực tiếp `RO` vào GPIO 3,3 V nếu chưa kiểm chứng chân nhận, mức điện áp, trình tự cấp nguồn hoặc dùng tầng chuyển mức phù hợp.
-- Cuộn relay 24 V cần driver và diode dập xung; GPIO không được cấp trực tiếp cho cuộn hút. Không thử tải điện lưới theo các hình tham khảo.
-- Không có firmware STM32 đã biên dịch, bản vẽ mạch điện đã duyệt, kiểm tra ERC/DRC hay Gerber. Không có dữ liệu đo để xác nhận tuyên bố `<50 ms` của tài liệu tham khảo.
-- Hai bản triển khai Modbus trong `software/communication/` là nguyên mẫu PC và có khác biệt về trạng thái watchdog/thanh ghi lỗi; cần thống nhất đặc tả trước khi tích hợp PLC. **Không** được xem là firmware hoặc thay thế bước kiểm chứng điện và thời gian thực.
+> [!WARNING]
+> Chưa có sơ đồ điện và PCB đã kiểm tra. Không cấp nguồn hoặc đấu tải theo
+> sơ đồ kiến trúc ở trên; đó không phải hướng dẫn lắp ráp.
 
-## Công bố và ẩn danh
-
-Chỉ xuất bản **nội dung của thư mục này**, không đưa tệp DOCX gốc ở thư mục cha vào repository. `.gitignore` loại trừ môi trường ảo, cache và log hiện trường; log mô phỏng mẫu có nhãn `SIMULATION` được phép lưu. Trước khi công khai, rà soát cả tên tệp, hình ảnh và metadata của mọi tài liệu được bổ sung sau này.
+- PLC, UART và RS485 chưa được thử trên thiết bị thật; chưa có số đo chứng minh
+  độ trễ dưới 50 ms hay độ ổn định theo chiều dài cáp.
+- MAX485 sử dụng nguồn 5 V, trong khi STM32 làm việc với logic 3,3 V. Phải
+  xác minh giới hạn chân nhận hoặc thiết kế tầng chuyển mức trước khi nối mạch.
+- GPIO không cấp nguồn trực tiếp cho cuộn relay 24 V; cần driver, diode dập
+  xung và kiểm tra tải trước khi triển khai.
+- Các module Python là phần mềm mô phỏng trên PC, không phải firmware STM32.
+  Hai nhánh xử lý Modbus hiện khác nhau ở cách biểu diễn trạng thái watchdog;
+  cần thống nhất trước khi tích hợp hệ thống thật.

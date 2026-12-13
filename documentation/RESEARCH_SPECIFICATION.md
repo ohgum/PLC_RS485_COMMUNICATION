@@ -1,12 +1,12 @@
 # Research specification
 
-Evidence categories: **PRIMARY** supplied DOCX prose/tables/figure captions; **VENDOR** official product page; **STANDARD** Modbus Organization specifications; **DESIGN** this project's unverified choice; **MEASURED** real instrumentation only (none yet).
+Evidence categories: **VENDOR** official product information; **STANDARD** Modbus Organization specifications; **DESIGN** unverified engineering choice; **MEASURED** physical measurements (none yet).
 
-## Primary-document extraction
+## System requirements and unresolved specifications
 
-PRIMARY: objective is a PLC-to-controller RS485 link with five relays. Text sections "SO DO KHOI", "THIET BI PHAN CUNG", "THIET KE MACH", "KET NOI PHAN CUNG", "NGUYEN LY HOAT DONG", "PHAN TICH DANH GIA" and four appendix tables were examined; 16 embedded figures exist. Block description: PLC -> TTL/RS485 converter -> Arduino -> outputs. Figures 7-10 are captioned relay, STM32F030F4P6, power/isolation, TTL/RS485; figures 11-12 show PCB views; figure 14 is an assembly wiring illustration. The document reports 24 V input, 5 V/3.3 V rails, MAX485ESA+T, five JS1-24V-F relays, PLC Wecon LX3V-0806MR, RS485 A-to-A/B-to-B and a shared reference. It claims 9600 8N1, stable communication and latency below 50 ms without raw traces, measurement protocol, sample size or component-level design files. Figure captions and prose do NOT constitute a verified editable netlist, pinout, PCB layout or reproducible measurement. The original DOCX contains identifying information and must not be copied into this anonymous project.
+DESIGN: target a bidirectional link between a Wecon LX3V-0806MR PLC and an STM32F030F4P6 through a half-duplex RS485 transceiver, with five JS1-24V-F relay channels. The proposed supply path is 24 V to 5 V and 3.3 V; 9600 baud and 8N1 are initial communication settings only. Neither 24 V input suitability nor the relay coil and contact ratings are confirmed for the assembled board. No editable schematic, pin map, PLC program, measured latency or reproducible physical trial is available. Do not use the block diagram as a wiring instruction.
 
-Contradictions: the PLC model ends in `MR`, while its appendix claims 16 inputs, 16 transistor outputs and two analog outputs (unverified); Arduino is described as implemented while hardware figures and operating description specify STM32. The conclusion calls bidirectional communication a *future improvement*, contradicting earlier bidirectional claims. Appendix claims for MAX485 and relay are not accepted as vendor specifications. Modbus is mentioned as a capability but no original on-wire frames, slave ID or PLC ladder listing are provided.
+Open choices: Arduino Uno uses a different pinout and logic supply from STM32F030F4P6 and cannot be substituted directly. The PLC's I/O configuration, output type, port wiring, serial mode and Modbus master capability require verification using the exact model and revision. Bidirectional exchange and a latency below 50 ms remain goals, not measured outcomes.
 
 ## Source register
 

@@ -1,6 +1,6 @@
 # Project implementation status
 
-This deliverable is a **partial software research prototype**, not a functioning PLC/STM32/PCB assembly. The source is a DOCX (not the requested PDF). Its Arduino-vs-STM32 and PLC output-type contradictions remain unresolved; its <50 ms assertion lacks raw data. No names or identifiers from the original were copied into this project.
+This repository is a **software research prototype**, not a functioning PLC/STM32/PCB assembly. Exact PLC port specifications and its output configuration remain unverified. No physical latency dataset supports a claim of <50 ms.
 
 | Acceptance item | State | Evidence or blocking reason |
 |---|---|---|
