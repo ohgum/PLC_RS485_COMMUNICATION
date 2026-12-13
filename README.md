@@ -1,23 +1,23 @@
-<div align="center">
+# Nghiên cứu giao tiếp PLC và vi điều khiển qua RS485
 
-# PLC / RS485 / MCU
+Dự án nghiên cứu cách kết nối PLC với vi điều khiển để truyền lệnh, đọc trạng
+thái và điều khiển năm kênh relay qua RS485. Cấu hình đang khảo sát gồm PLC
+Wecon LX3V-0806MR, bộ chuyển đổi RS485 và STM32F030F4P6. Modbus RTU là
+giao thức **đề xuất**, chưa được xác nhận trên PLC cụ thể.
 
-### Nghiên cứu giao tiếp công nghiệp và mô phỏng điều khiển 5 relay
+Repository hiện cung cấp **nguyên mẫu phần mềm chạy trên PC**: xử lý frame
+Modbus RTU, mô phỏng lệnh cho năm relay, chương trình giám sát và kiểm thử
+tự động. Chưa có firmware STM32, ladder PLC hoặc mạch in đã kiểm chứng.
 
-**Modbus RTU** | **Python** | **STM32F030F4P6 (định hướng)** | **Wecon LX3V-0806MR (tham chiếu)**
-
-**Trạng thái: nguyên mẫu phần mềm. Chưa xác nhận trên PLC, STM32 hoặc PCB thực.**
-
-[Chạy thử](#chạy-thử) | [Kiến trúc](#kiến-trúc) | [Tài liệu](#tài-liệu) | [Giới hạn](#giới-hạn-và-an-toàn)
-
-</div>
+[Kiến trúc](#kiến-trúc) | [Chạy thử](#chạy-thử) | [Tài liệu](#tài-liệu) | [Giới hạn](#giới-hạn-và-an-toàn)
 
 > [!IMPORTANT]
 > Kết quả mô phỏng không phải phép đo RS485 hoặc bằng chứng hệ thống hoạt động với PLC. **Không cấp nguồn, đấu tải hoặc sản xuất PCB** từ các hình tham khảo và tài liệu chưa được xác minh trong repository này.
 
-## Tổng quan
+## Phạm vi hiện tại
 
-Dự án khảo sát liên kết **PLC → RS485 → vi điều khiển → 5 relay**. Phần đã triển khai là bộ mô phỏng Modbus RTU, chương trình giám sát máy tính, kiểm thử tự động và hồ sơ các điểm cần xác minh trước khi chế tạo phần cứng. RS485 là lớp truyền dẫn; Modbus RTU là giao thức *đề xuất*, chưa được kiểm chứng trên PLC cụ thể.
+RS485 là lớp truyền dẫn; Modbus RTU là giao thức trao đổi dữ liệu. Hai khái
+niệm này không thay thế cho nhau.
 
 Nguồn nghiên cứu được cung cấp ở dạng **DOCX, không phải PDF**. Phần mô tả của nguồn dùng Arduino Uno, trong khi các hình thiết kế mạch đề cập STM32F030F4P6. Dự án giữ STM32 làm hướng thiết kế, không coi hai bo mạch có thể thay thế trực tiếp. Bản gốc không được đưa vào repository để bảo đảm ẩn danh.
 
@@ -25,7 +25,7 @@ Nguồn nghiên cứu được cung cấp ở dạng **DOCX, không phải PDF**
 |:---|:---|
 | Mô phỏng request/response, CRC16 và các lệnh FC03/FC06/FC16 | PLC thực giao tiếp với STM32 qua RS485 |
 | Kiểm thử trạng thái lệnh của 5 kênh relay và watchdog trong Python | Cuộn hút, tiếp điểm relay và trạng thái tải thực |
-| Giao diện giám sát chế độ mô phỏng, ghi CSV | Độ trễ đầu-cuối dưới 50 ms hoặc độ tin cậy theo khoảng cách |
+| Giao diện mô phỏng và chương trình ghi CSV | Độ trễ đầu-cuối dưới 50 ms hoặc độ tin cậy theo khoảng cách |
 | Đặc tả, bản đồ thanh ghi và danh sách kiểm tra an toàn | Firmware STM32, ladder PLC, schematic/PCB/Gerber đã duyệt |
 
 ## Kiến trúc
@@ -105,9 +105,24 @@ Chi tiết về CRC, ngoại lệ, watchdog và giới hạn xử lý: [COMMUNIC
 | [REGISTER_MAPPING.md](documentation/REGISTER_MAPPING.md) | Thanh ghi phần mềm và địa chỉ PDU |
 | [TEST_PLAN.md](documentation/TEST_PLAN.md) | Kịch bản mô phỏng và thử nghiệm thực cần thực hiện |
 | [TEST_REPORT.md](TEST_REPORT.md) | Bằng chứng kiểm thử phần mềm; không có phép đo hiện trường |
-| [FINAL_REPORT.md](FINAL_REPORT.md) | Tình trạng nghiệm thu và các điểm còn bị chặn |
+| [FINAL_REPORT.md](FINAL_REPORT.md) | Tình trạng triển khai và các hạng mục chưa có bằng chứng |
 
-Mã chạy trên PC nằm ở [`software/communication/`](software/communication/) và [`software/monitoring/`](software/monitoring/); kiểm thử ở [`software/tests/`](software/tests/). Các thư mục [`hardware/`](hardware/), [`firmware/`](firmware/) và [`plc/`](plc/) ghi rõ những đầu ra **chưa được phát hành**, không phải gói chế tạo.
+## Cấu trúc repository
+
+| Thư mục | Nội dung hiện có |
+|:---|:---|
+| [`documentation/`](documentation/) | Đặc tả nghiên cứu, kiến trúc, giao thức và kế hoạch thử nghiệm |
+| [`software/communication/`](software/communication/) | Xử lý Modbus, mô phỏng slave, transport và demo |
+| [`software/monitoring/`](software/monitoring/) | Chương trình theo dõi, xuất CSV và giao diện mô phỏng |
+| [`software/tests/`](software/tests/) | Kiểm thử phần mềm bằng pytest |
+| [`experiments/`](experiments/) | Quy ước dữ liệu; `raw_logs/simulation.csv` là log mô phỏng mẫu |
+| [`hardware/`](hardware/) | Quy trình kiểm chứng mạch; chưa có schematic hoặc PCB phát hành |
+| [`firmware/`](firmware/) | Các điều kiện cần xác minh trước khi viết firmware STM32 |
+| [`plc/`](plc/) | Yêu cầu tích hợp PLC; chưa có ladder đã kiểm chứng |
+
+Các thư mục được hiển thị trên GitHub đều có mã nguồn, log mô phỏng hoặc
+tài liệu chỉ rõ mục đích và điều kiện cần hoàn thành; không dùng thư mục
+rỗng để ngụ ý đã có thiết kế chế tạo.
 
 ## Giới hạn và an toàn
 

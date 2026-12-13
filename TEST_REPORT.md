@@ -7,7 +7,7 @@ SIMULATION request=01060001000119ca response=01060001000119ca
 SIMULATION request=010300000008440c response=010310000100010000000000000000000100007618
 ```
 
-GUI offscreen smoke test: `QT_QPA_PLATFORM=offscreen` then instantiate `Monitor`, call `open_transport` and close; observed `MCU: SIMULATION | RS485: SIMULATED` and one successful simulated transaction. This is not a latency experiment; host processing time excludes UART and physical relay action.
+The current GUI entry point is `python -m software.monitoring.app --gui`. No GUI screenshot or repeatable GUI interaction record accompanies this report; GUI behavior is not counted as a verified test here. Host processing time excludes UART and physical relay action.
 
 | ID | Preconditions / input | Expected | Actual | State |
 |---|---|---|---|---|
